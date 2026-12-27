@@ -1,0 +1,402 @@
+{% extends "expenses/base.html" %}
+{% load widget_tweaks %}
+{% load static %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="flex flex-wrap items-center justify-between gap-4 mb-7">
+
+    <div>
+        <h1 class="text-3xl font-bold text-slate-900">
+            {% if payment %}
+                Edit Payment
+            {% else %}
+                Schedule Payment
+            {% endif %}
+        </h1>
+
+        <p class="text-slate-500 mt-2">
+            Plan your bills and manage recurring expenses.
+        </p>
+    </div>
+
+    <a href="{% url 'home' %}"
+       class="flex items-center gap-2 text-indigo-600 font-medium hover:text-indigo-800">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to Dashboard
+    </a>
+
+</div>
+
+<form method="POST"
+      x-data="{
+
+        {% include 'partials/merchant_state.html' %}
+
+        title: '',
+        category: '',
+        amount: '',
+        dueDate: '',
+        frequency: '',
+
+        updatePreview() {
+            const fields = this.$root.elements;
+            this.suggestCategory();
+
+            this.title = fields.namedItem('title').value;
+            this.merchant = this.$refs.merchant.value;
+            this.amount = fields.namedItem('amount').value;
+            this.dueDate = fields.namedItem('due_date').value;
+
+            const categoryField = fields.namedItem('category');
+            const frequencyField = fields.namedItem('frequency');
+
+            this.category = categoryField.value
+                ? categoryField.options[categoryField.selectedIndex].text
+                : '';
+
+            this.frequency =
+                frequencyField.options[frequencyField.selectedIndex].text;
+        },
+
+        formattedAmount() {
+            return Number(this.amount || 0).toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        },
+
+        formattedDate() {
+            if (!this.dueDate) return 'Not selected';
+
+            return new Date(this.dueDate + 'T00:00:00')
+                .toLocaleDateString('en-IN', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                });
+        },
+
+        paymentStatus() {
+            if (!this.dueDate) return 'Not scheduled';
+
+            const today = '{% now "Y-m-d" %}';
+
+            if (this.dueDate < today) return 'Overdue';
+            if (this.dueDate === today) return 'Due Today';
+
+            return 'Upcoming';
+        }
+
+      }"
+
+      x-init="$nextTick(() => updatePreview())"
+      @input="updatePreview()"
+      @change="updatePreview()">
+
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <div class="bg-red-50 text-red-700 p-4 rounded-xl mb-5">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
+
+        <!-- LEFT PANEL -->
+        <div class="xl:col-span-3 min-w-0">
+
+            <div class="dashboard-card">
+
+                <div class="flex items-center gap-4 mb-7">
+
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+
+                        <i class="fa-regular fa-calendar-check text-xl"></i>
+
+                    </div>
+
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">
+                            Payment Details
+                        </h2>
+
+                        <p class="text-sm text-slate-500 mt-1">
+                            Enter your payment information below.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="space-y-6">
+
+                    <!-- Payment Title -->
+                    <div>
+
+                        <label for="{{ form.title.id_for_label }}"
+                               class="block text-sm font-semibold text-slate-700 mb-2">
+                            Payment Title
+                        </label>
+
+                        {% render_field form.title class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" %}
+
+                        <div class="text-red-600 text-sm mt-1">
+                            {{ form.title.errors }}
+                        </div>
+
+                    </div>
+
+                    <!-- Reusable Merchant Dropdown -->
+                    {% include 'partials/merchant_field.html' %}
+
+                    <!-- Category -->
+                    <div>
+
+                        <label for="{{ form.category.id_for_label }}"
+                               class="block text-sm font-semibold text-slate-700 mb-2">
+                            Category
+                        </label>
+
+                        {% render_field form.category class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" %}
+
+                        <div class="text-red-600 text-sm mt-1">
+                            {{ form.category.errors }}
+                        </div>
+
+                    </div>
+
+                    <!-- Amount -->
+                    <div>
+
+                        <label for="{{ form.amount.id_for_label }}"
+                               class="block text-sm font-semibold text-slate-700 mb-2">
+                            Payment Amount (INR)
+                        </label>
+
+                        <div class="relative">
+
+                            <span class="absolute left-4 top-3 text-slate-500 font-semibold">
+                                ₹
+                            </span>
+
+                            {% render_field form.amount class="w-full bg-white border border-slate-300 rounded-xl pl-10 pr-4 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" %}
+
+                        </div>
+
+                        <div class="text-red-600 text-sm mt-1">
+                            {{ form.amount.errors }}
+                        </div>
+
+                    </div>
+
+                    <!-- Due Date and Frequency -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                        <div>
+
+                            <label for="{{ form.due_date.id_for_label }}"
+                                   class="block text-sm font-semibold text-slate-700 mb-2">
+                                Due Date
+                            </label>
+
+                            {% render_field form.due_date class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" %}
+
+                            <div class="text-red-600 text-sm mt-1">
+                                {{ form.due_date.errors }}
+                            </div>
+
+                        </div>
+
+                        <div>
+
+                            <label for="{{ form.frequency.id_for_label }}"
+                                   class="block text-sm font-semibold text-slate-700 mb-2">
+                                Frequency
+                            </label>
+
+                            {% render_field form.frequency class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" %}
+
+                            <div class="text-red-600 text-sm mt-1">
+                                {{ form.frequency.errors }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap justify-end gap-3 border-t border-slate-200 mt-8 pt-6">
+
+                    <a href="{% url 'home' %}"
+                       class="px-6 py-3 border border-slate-300 rounded-xl text-slate-600 font-medium hover:bg-slate-50">
+
+                        Cancel
+
+                    </a>
+
+                    <button type="submit"
+                            class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-semibold transition shadow-sm">
+
+                        <i class="fa-solid fa-calendar-plus mr-2"></i>
+
+                        {% if payment %}
+                            Update Payment
+                        {% else %}
+                            Schedule Payment
+                        {% endif %}
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="xl:col-span-2 min-w-0 space-y-5">
+
+            <div class="dashboard-card">
+
+                <div class="flex items-center justify-between mb-6">
+
+                    <h2 class="text-xl font-bold text-slate-900">
+                        Live Preview
+                    </h2>
+
+                    <span class="bg-indigo-50 text-indigo-600 text-xs px-3 py-1 rounded-full">
+                        Preview
+                    </span>
+
+                </div>
+
+                <!-- Payment Preview -->
+                <div class="bg-gradient-to-br from-indigo-50 to-slate-50 rounded-2xl p-7 text-center">
+
+                    <div class="w-16 h-16 mx-auto bg-white shadow-sm rounded-2xl flex items-center justify-center mb-4">
+
+                        <template x-if="getMerchantLogo(merchant)">
+
+                            <img :src="getMerchantLogo(merchant)"
+                                 :alt="merchant"
+                                 class="w-10 h-10 object-contain">
+
+                        </template>
+
+                        <template x-if="!getMerchantLogo(merchant)">
+
+                            <i class="fa-solid fa-file-invoice-dollar text-indigo-600 text-2xl"></i>
+
+                        </template>
+
+                    </div>
+
+                    <h3 class="text-lg font-semibold text-slate-800 break-words"
+                        x-text="title.trim() || 'Payment Title'">
+                    </h3>
+
+                    <p class="text-sm text-slate-500 mt-1 break-words"
+                       x-text="merchant.trim() || 'Merchant not specified'">
+                    </p>
+
+                    <div class="text-3xl font-bold text-indigo-600 mt-4 break-words"
+                         x-text="'₹' + formattedAmount()">
+                    </div>
+
+                </div>
+
+                <!-- Payment Information -->
+                <div class="mt-6 divide-y divide-slate-100">
+
+                    <div class="flex justify-between items-center py-4 gap-3">
+
+                        <span class="text-slate-500">
+                            Category
+                        </span>
+
+                        <span class="font-semibold text-slate-800"
+                              x-text="category || 'Not selected'">
+                        </span>
+
+                    </div>
+
+                    <div class="flex justify-between items-center py-4 gap-3">
+
+                        <span class="text-slate-500">
+                            Due Date
+                        </span>
+
+                        <span class="font-semibold text-slate-800"
+                              x-text="formattedDate()">
+                        </span>
+
+                    </div>
+
+                    <div class="flex justify-between items-center py-4 gap-3">
+
+                        <span class="text-slate-500">
+                            Frequency
+                        </span>
+
+                        <span class="font-semibold text-slate-800"
+                              x-text="frequency">
+                        </span>
+
+                    </div>
+
+                    <div class="flex justify-between items-center py-4 gap-3">
+
+                        <span class="text-slate-500">
+                            Status
+                        </span>
+
+                        <span class="text-xs font-semibold px-3 py-1.5 rounded-full"
+                              :class="{
+                                  'bg-red-50 text-red-600': paymentStatus() === 'Overdue',
+                                  'bg-amber-50 text-amber-700': paymentStatus() === 'Due Today',
+                                  'bg-indigo-50 text-indigo-600': paymentStatus() === 'Upcoming',
+                                  'bg-slate-100 text-slate-500': paymentStatus() === 'Not scheduled'
+                              }"
+                              x-text="paymentStatus()">
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Information Card -->
+            <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-6">
+
+                <h3 class="font-semibold text-indigo-700 mb-3">
+
+                    <i class="fa-solid fa-circle-info mr-2"></i>
+                    How It Works
+
+                </h3>
+
+                <p class="text-sm text-indigo-800 leading-6">
+                    Scheduling a payment won't affect your balance.
+                    Once you mark it as paid, an expense will be
+                    recorded automatically.
+                </p>
+
+                <p class="text-sm text-indigo-800 leading-6 mt-3">
+                    For recurring payments, the next due date will
+                    be scheduled automatically after payment.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</form>
+
+{% endblock content %}

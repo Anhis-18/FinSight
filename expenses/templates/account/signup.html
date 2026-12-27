@@ -1,0 +1,221 @@
+
+{% extends "expenses/base.html" %}
+{% load static %}
+{% load widget_tweaks %}
+{% load i18n %}
+
+{% block head_title %}Create Account{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen flex items-center justify-center p-4 sm:p-8"
+     style="background: linear-gradient(135deg, #312e81, #0f172a, #4338ca);">
+
+    <div class="w-full max-w-6xl bg-white rounded-3xl shadow-2xl grid grid-cols-1 lg:grid-cols-2 p-3">
+
+        <!-- Left Registration Panel -->
+        <div class="flex items-center justify-center px-6 py-8 sm:px-12 sm:py-8">
+
+            <div class="w-full max-w-md">
+
+                <!-- FinSight Branding -->
+                <div class="flex items-center gap-3 mb-6">
+
+                    <div class="w-14 h-14 bg-indigo-600 text-white rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-chart-line text-2xl"></i>
+                    </div>
+
+                    <div>
+                        <h1 class="text-3xl font-bold text-slate-900">
+                            FinSight
+                        </h1>
+
+                        <p class="text-xs text-slate-500">
+                            Personal Finance Intelligence
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Registration Heading -->
+                <div class="mb-6">
+
+                    <h2 class="text-4xl font-bold text-slate-900">
+                        Create Your Account
+                    </h2>
+
+                    <p class="text-slate-500 mt-3">
+                        Start your journey towards smarter financial management.
+                    </p>
+
+                </div>
+
+                <!-- Registration Form -->
+                <form method="POST"
+                      action="{% url 'account_signup' %}"
+                      class="space-y-4">
+
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div role="alert"
+                         class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Username -->
+                    <div>
+
+                        <label for="{{ form.username.id_for_label }}"
+                               class="block text-sm font-semibold text-slate-700 mb-2">
+                            Username
+                        </label>
+
+                        <div class="relative">
+
+                            <i class="fa-regular fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+
+                            {% render_field form.username class="w-full bg-white border border-slate-300 rounded-xl py-3.5 pl-11 pr-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enter your username" %}
+
+                        </div>
+
+                        {% for error in form.username.errors %}
+                        <p class="text-red-600 text-sm mt-2">
+                            {{ error }}
+                        </p>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Password -->
+                    <div x-data="{ show: false }">
+
+                        <label for="{{ form.password1.id_for_label }}"
+                               class="block text-sm font-semibold text-slate-700 mb-2">
+                            Password
+                        </label>
+
+                        <div class="relative">
+
+                            <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+
+                            <input type="password"
+                                   name="password1"
+                                   id="{{ form.password1.id_for_label }}"
+                                   :type="show ? 'text' : 'password'"
+                                   placeholder="Create a strong password"
+                                   autocomplete="new-password"
+                                   required
+                                   class="w-full bg-white border border-slate-300 rounded-xl py-3.5 pl-11 pr-12 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+
+                            <button type="button"
+                                    @click="show = !show"
+                                    :aria-label="show ? 'Hide password' : 'Show password'"
+                                    class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+
+                                <i :class="show ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
+
+                            </button>
+
+                        </div>
+
+                        {% for error in form.password1.errors %}
+                        <p class="text-red-600 text-sm mt-2">
+                            {{ error }}
+                        </p>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div x-data="{ show: false }">
+
+                        <label for="{{ form.password2.id_for_label }}"
+                               class="block text-sm font-semibold text-slate-700 mb-2">
+                            Confirm Password
+                        </label>
+
+                        <div class="relative">
+
+                            <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+
+                            <input type="password"
+                                   name="password2"
+                                   id="{{ form.password2.id_for_label }}"
+                                   :type="show ? 'text' : 'password'"
+                                   placeholder="Re-enter your password"
+                                   autocomplete="new-password"
+                                   required
+                                   class="w-full bg-white border border-slate-300 rounded-xl py-3.5 pl-11 pr-12 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+
+                            <button type="button"
+                                    @click="show = !show"
+                                    :aria-label="show ? 'Hide password' : 'Show password'"
+                                    class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+
+                                <i :class="show ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
+
+                            </button>
+
+                        </div>
+
+                        {% for error in form.password2.errors %}
+                        <p class="text-red-600 text-sm mt-2">
+                            {{ error }}
+                        </p>
+                        {% endfor %}
+
+                    </div>
+
+                    {% if redirect_field_value %}
+                    <input type="hidden"
+                           name="{{ redirect_field_name }}"
+                           value="{{ redirect_field_value }}">
+                    {% endif %}
+
+                    <!-- Create Account Button -->
+                    <button type="submit"
+                            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-4 rounded-xl transition shadow-md">
+
+                        Create Account
+                        <i class="fa-solid fa-arrow-right ml-2"></i>
+
+                    </button>
+
+                </form>
+
+                <!-- Login Link -->
+                <div class="border-t border-slate-200 mt-6 pt-5 text-center">
+
+                    <p class="text-sm text-slate-500">
+
+                        Already have an account?
+
+                        <a href="{% url 'account_login' %}"
+                           class="text-indigo-600 font-semibold hover:underline">
+                            Sign In
+                        </a>
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Right Illustration Panel -->
+        <div class="hidden lg:flex items-center justify-center bg-indigo-100 rounded-2xl overflow-hidden relative">
+
+            <img src="{% static 'images/finance-auth.webp' %}"
+                 alt="Financial analytics, savings and expense tracking illustration"
+                 class="absolute inset-0 w-full h-full object-cover">
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock content %}

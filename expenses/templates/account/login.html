@@ -1,0 +1,163 @@
+{% extends "expenses/base.html" %}
+{% load static %}
+{% load widget_tweaks %}
+{% load i18n %}
+
+{% block content %}
+
+<div class="min-h-screen flex items-center justify-center p-4 sm:p-8"
+     style="background: linear-gradient(135deg, #312e81, #0f172a, #4338ca);">
+
+    <div class="w-full max-w-6xl bg-white rounded-3xl shadow-2xl grid grid-cols-1 lg:grid-cols-2 p-3">
+
+        <!-- Left Login Panel -->
+        <div class="flex items-center justify-center px-6 py-10 sm:p-12">
+
+            <div class="w-full max-w-md">
+
+                <!-- FinSight Branding -->
+                <div class="flex items-center gap-3 mb-10">
+
+                    <div class="w-14 h-14 bg-indigo-600 text-white rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-chart-line text-2xl"></i>
+                    </div>
+
+                    <div>
+                        <h1 class="text-3xl font-bold text-slate-900">
+                            FinSight
+                        </h1>
+
+                        <p class="text-xs text-slate-500">
+                            Personal Finance Intelligence
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Welcome Heading -->
+                <div class="mb-8">
+                    <h2 class="text-4xl font-bold text-slate-900">
+                        Welcome Back!
+                    </h2>
+
+                    <p class="text-slate-500 mt-3">
+                        Sign in to manage your financial journey.
+                    </p>
+                </div>
+
+                <!-- Login Form -->
+                <form method="POST"
+                      action="{% url 'account_login' %}"
+                      class="space-y-5">
+
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div role="alert"
+                         class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Username -->
+                    <div>
+
+                        {{ form.login|add_label_class:"block text-sm font-semibold text-slate-700 mb-2" }}
+
+                        <div class="relative">
+
+                            <i class="fa-regular fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+
+                            {% render_field form.login class="w-full bg-white border border-slate-300 rounded-xl py-3.5 pl-11 pr-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enter your username" %}
+
+                        </div>
+
+                        {% if form.login.errors %}
+                        <div class="text-red-600 text-sm mt-2">
+                            {{ form.login.errors }}
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                    <!-- Password -->
+                    <div x-data="{ showPassword: false }">
+
+                        {{ form.password|add_label_class:"block text-sm font-semibold text-slate-700 mb-2" }}
+
+                        <div class="relative">
+
+                            <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+
+                            {% render_field form.password class="w-full bg-white border border-slate-300 rounded-xl py-3.5 pl-11 pr-12 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enter your password" %}
+
+                            <button type="button"
+                                    @click="showPassword = !showPassword; $el.parentElement.querySelector('input').type = showPassword ? 'text' : 'password'"
+                                    :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                                    class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+
+                                <i :class="showPassword ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
+
+                            </button>
+
+                        </div>
+
+                        {% if form.password.errors %}
+                        <div class="text-red-600 text-sm mt-2">
+                            {{ form.password.errors }}
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                    {% if redirect_field_value %}
+                    <input type="hidden"
+                           name="{{ redirect_field_name }}"
+                           value="{{ redirect_field_value }}">
+                    {% endif %}
+
+                    <!-- Sign In Button -->
+                    <button type="submit"
+                            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-4 rounded-xl transition shadow-md">
+
+                        Sign In
+                        <i class="fa-solid fa-arrow-right ml-2"></i>
+
+                    </button>
+
+                </form>
+
+                <!-- Registration Link -->
+                <div class="border-t border-slate-200 mt-8 pt-6 text-center">
+
+                    <p class="text-sm text-slate-500">
+
+                        Don't have an account?
+
+                        <a href="{% url 'account_signup' %}"
+                           class="text-indigo-600 font-semibold hover:underline">
+                            Create an account
+                        </a>
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Right Illustration Panel -->
+        <div class="hidden lg:flex items-center justify-center bg-indigo-100 rounded-2xl overflow-hidden">
+
+            <img src="{% static 'images/finance-auth.webp' %}"
+                 alt="Financial analytics, savings and expense tracking illustration"
+                 class="w-full h-full object-cover">
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock content %}

@@ -1,0 +1,27 @@
+{% extends 'expenses/base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block head_title %}
+Transactions | FinSight
+{% endblock %}
+
+{% block content %}
+
+<div id="transaction-block">
+
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-slate-900">
+            Transactions
+        </h1>
+
+        <p class="text-slate-500 mt-1">
+            Track, organize and manage your income and expenses.
+        </p>
+    </div>
+
+    {% include 'partials/Transactions_container.html' %}
+
+</div>
+
+{% endblock content %}

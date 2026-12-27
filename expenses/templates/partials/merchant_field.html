@@ -1,0 +1,214 @@
+{% load widget_tweaks %}
+
+<!-- Merchant -->
+
+<div>
+
+    <label for="{{ form.merchant.id_for_label }}"
+           class="block text-sm font-semibold text-slate-700 mb-2">
+
+        Merchant / Company
+
+        <span class="text-xs font-normal text-slate-400">
+            (Optional)
+        </span>
+
+    </label>
+
+   <div class="relative"
+     x-init="$nextTick(() => {
+         merchantOptions = Array.from(
+             document.getElementById('merchant-options').options
+         ).map(option => option.value);
+     })"
+     @click.outside="merchantOpen = false"
+     @focusout="if (!$el.contains($event.relatedTarget)) merchantOpen = false"
+     @keydown.escape="merchantOpen = false">
+
+    <!-- Merchant icon -->
+    <span class="absolute left-4 top-1/2 -translate-y-1/2
+             text-slate-400 pointer-events-none
+             flex items-center justify-center w-5 h-5">
+
+    <template x-if="getMerchantLogo(merchant)">
+
+        <img :src="getMerchantLogo(merchant)"
+             :alt="merchant"
+             class="w-5 h-5 object-contain">
+
+    </template>
+
+    <template x-if="!getMerchantLogo(merchant)">
+
+        <i class="fa-solid fa-store"></i>
+
+    </template>
+
+</span>
+
+    <!-- Searchable input -->
+    <div @click="merchantSearch = ''; merchantOpen = true; activeIndex = -1"
+         @input="merchantSearch = $event.target.value; merchantOpen = true; activeIndex = -1"
+         @keydown.arrow-down.prevent="
+             merchantOpen = true;
+             activeIndex = Math.min(activeIndex + 1, filteredMerchants.length - 1);
+             $nextTick(() => document.getElementById('merchant-option-' + activeIndex)?.scrollIntoView({block: 'nearest'}))
+         "
+         @keydown.arrow-up.prevent="
+             activeIndex = Math.max(activeIndex - 1, 0);
+             $nextTick(() => document.getElementById('merchant-option-' + activeIndex)?.scrollIntoView({block: 'nearest'}))
+         "
+         @keydown.enter="
+             if (merchantOpen) {
+                 $event.preventDefault();
+                 if (filteredMerchants[activeIndex]) {
+                     selectMerchant(filteredMerchants[activeIndex]);
+                 } else {
+                     merchantOpen = false;
+                 }
+             }
+         ">
+
+        {% render_field form.merchant x-ref="merchant" autocomplete="off" class="w-full bg-white border border-slate-300 rounded-xl pl-11 pr-20 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" %}
+
+    </div>
+
+    <!-- Clear button -->
+    <button type="button"
+            x-show="merchant"
+            x-cloak
+            @click="clearMerchant()"
+            aria-label="Clear merchant"
+            class="absolute right-11 top-4 text-slate-400 hover:text-red-500">
+
+        <i class="fa-solid fa-xmark"></i>
+
+    </button>
+
+    <!-- Dropdown arrow -->
+    <button type="button"
+            @click="
+                merchantOpen = !merchantOpen;
+                merchantSearch = '';
+                activeIndex = -1;
+                $refs.merchant.focus()
+            "
+            :aria-expanded="merchantOpen"
+            aria-label="Show merchants"
+            class="absolute right-4 top-4 text-slate-500">
+
+        <i class="fa-solid fa-chevron-down transition-transform"
+           :class="merchantOpen && 'rotate-180'"></i>
+
+    </button>
+
+    <!-- Merchant dropdown -->
+    <div x-show="merchantOpen"
+         x-cloak
+         x-transition
+         class="absolute z-50 mt-2 w-full bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden">
+
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-100">
+            <p class="text-xs font-semibold text-slate-500 tracking-wider">
+                SUGGESTED MERCHANTS
+            </p>
+        </div>
+
+        <div class="max-h-60 overflow-y-auto p-2">
+
+            <template x-for="(name, index) in filteredMerchants"
+                      :key="name">
+
+                <button type="button"
+                        :id="'merchant-option-' + index"
+                        @mousedown.prevent
+                        @click="selectMerchant(name)"
+                        class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition text-left hover:bg-indigo-50"
+                        :class="activeIndex === index || merchant.toLowerCase() === name.toLowerCase()
+                            ? 'bg-indigo-50 text-indigo-700'
+                            : 'text-slate-700'">
+
+                    <!-- Company logo -->
+                    <div class="w-9 h-9 flex items-center justify-center bg-slate-50 rounded-xl shrink-0">
+
+                        <template x-if="getMerchantLogo(name)">
+                            <img :src="getMerchantLogo(name)"
+                                :alt="name"
+                                class="object-contain"
+                                :class="name.toLowerCase() === 'rapido'
+                                    ? 'w-9 h-9'
+                                    : 'w-6 h-6'">
+                        </template>
+
+                        <template x-if="!getMerchantLogo(name)">
+                            <i class="fa-solid fa-store text-indigo-500"></i>
+                        </template>
+
+                    </div>
+
+                    <!-- Company name -->
+                    <span class="flex-1 font-medium text-sm"
+                          x-text="name">
+                    </span>
+
+                    <!-- Selected indicator -->
+                    <i x-show="merchant.toLowerCase() === name.toLowerCase()"
+                       class="fa-solid fa-check text-indigo-600">
+                    </i>
+
+                </button>
+
+            </template>
+
+            <!-- Custom merchant -->
+            <div x-show="filteredMerchants.length === 0"
+                 class="p-4 text-center">
+
+                <p class="text-sm text-slate-500">
+                    No matching merchants found.
+                </p>
+
+                <p class="text-xs text-indigo-600 mt-2">
+                    You can use your custom merchant name.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+    <datalist id="merchant-options">
+        <option value="Spotify">
+        <option value="Netflix">
+        <option value="Amazon">
+        <option value="Flipkart">
+        <option value="Swiggy">
+        <option value="Zomato">
+        <option value="Uber">
+        <option value="Ola">
+        <option value="Rapido">
+        <option value="Blinkit">
+        <option value="Zepto">
+        <option value="BigBasket">
+        <option value="Myntra">
+        <option value="YouTube Premium">
+        <option value="Jio">
+        <option value="Airtel">
+        <option value="Google Play">
+        <option value="Apple">
+        <option value="BookMyShow">
+        <option value="Starbucks">
+    </datalist>
+
+    <p class="text-xs text-slate-400 mt-2">
+        Select a suggested merchant or enter your own.
+    </p>
+
+    <div class="text-sm text-red-600 mt-1">
+        {{ form.merchant.errors }}
+    </div>
+
+</div>

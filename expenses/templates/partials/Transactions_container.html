@@ -1,0 +1,341 @@
+
+{% load widget_tweaks %}
+{% load humanize %}
+{% load static %}
+{% load partials %}
+
+<div id="transaction_container" class="space-y-6">
+
+    <!-- Financial Summary -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+        <div class="dashboard-card">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-sm text-slate-500">Total Income</span>
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <i class="fa-solid fa-arrow-trend-up"></i>
+                </div>
+            </div>
+            <h2 class="text-2xl font-bold text-emerald-600">
+                ₹{{ Totale_Income|floatformat:"2g" }}
+            </h2>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-sm text-slate-500">Total Expenses</span>
+                <div class="w-11 h-11 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
+                    <i class="fa-solid fa-arrow-trend-down"></i>
+                </div>
+            </div>
+            <h2 class="text-2xl font-bold text-red-600">
+                ₹{{ Totale_Expense|floatformat:"2g" }}
+            </h2>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-sm text-slate-500">Net Savings</span>
+                <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+            </div>
+            <h2 class="text-2xl font-bold {% if Net_income < 0 %}text-red-600{% else %}text-indigo-600{% endif %}">
+                ₹{{ Net_income|floatformat:"2g" }}
+            </h2>
+        </div>
+
+    </div>
+
+    <!-- Transaction History -->
+    <div class="dashboard-card" x-data="{ showFilter: false }">
+
+        <!-- Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">
+                    Transaction History
+                </h2>
+                <p class="text-sm text-slate-500 mt-1">
+                    View and manage your financial activity.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+
+                <button type="button"
+                    @click="showFilter = !showFilter"
+                    class="px-4 py-2.5 border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50">
+                    <i class="fa-solid fa-filter mr-1"></i>
+                    Filter
+                </button>
+
+                <button type="button"
+                    hx-get="{% url 'import' %}"
+                    hx-target="#transaction-block"
+                    class="px-4 py-2.5 border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50">
+                    <i class="fa-solid fa-upload mr-1"></i>
+                    Import
+                </button>
+
+                <button type="button"
+                    hx-get="{% url 'export' %}"
+                    hx-include="#filterform"
+                    hx-swap="none"
+                    class="px-4 py-2.5 border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50">
+                    <i class="fa-solid fa-download mr-1"></i>
+                    Export
+                </button>
+
+                <button type="button"
+                    hx-get="{% url 'Add_Transactions' %}"
+                    hx-target="#transaction-block"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-medium transition">
+                    <i class="fa-solid fa-plus mr-1"></i>
+                    Add Transaction
+                </button>
+
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div x-show="showFilter"
+             x-transition
+             class="bg-slate-50 border border-slate-200 rounded-xl p-5 mb-6">
+
+            <form hx-get="{% url 'Transactions' %}"
+                  hx-target="#transaction_container"
+                  hx-swap="outerHTML"
+                  id="filterform">
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                    <div>
+                        {{ filter.form.transaction_type|add_label_class:"block text-sm font-medium text-slate-600 mb-2" }}
+                        {% render_field filter.form.transaction_type class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2.5 text-slate-700" %}
+                    </div>
+
+                    <div>
+                        {{ filter.form.start_date|add_label_class:"block text-sm font-medium text-slate-600 mb-2" }}
+                        {% render_field filter.form.start_date class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2.5 text-slate-700" %}
+                    </div>
+
+                    <div>
+                        {{ filter.form.end_date|add_label_class:"block text-sm font-medium text-slate-600 mb-2" }}
+                        {% render_field filter.form.end_date class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2.5 text-slate-700" %}
+                    </div>
+
+                </div>
+
+                <div class="mt-5">
+                    <p class="text-sm font-medium text-slate-600 mb-3">
+                        Categories
+                    </p>
+
+                    <div class="flex flex-wrap gap-2">
+
+                        {% for checkbox in filter.form.category_type %}
+
+                        <label class="flex items-center gap-2 cursor-pointer bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700">
+                            {{ checkbox.tag }}
+                            {{ checkbox.choice_label }}
+                        </label>
+
+                        {% endfor %}
+
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-3 mt-5">
+
+                    <button type="submit"
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg font-medium">
+                        Apply Filters
+                    </button>
+
+                    <a href="{% url 'Transactions' %}"
+                       class="bg-white border border-slate-200 text-slate-600 px-5 py-2.5 rounded-lg">
+                        Reset
+                    </a>
+
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Transaction Table -->
+        <div class="overflow-x-auto">
+
+            <table class="w-full text-sm text-left">
+
+                <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                    <tr>
+                        <th class="px-4 py-4 font-medium">Merchant / Category</th>
+                        <th class="px-4 py-4 font-medium">Date</th>
+                        <th class="px-4 py-4 font-medium">Type</th>
+                        <th class="px-4 py-4 font-medium text-right">Amount</th>
+                        <th class="px-4 py-4 font-medium text-right">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% partialdef transaction_list inline=True %}
+
+                    {% for item in transactions %}
+
+                    <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
+
+                        <td class="px-4 py-4">
+
+                        <div class="flex items-center gap-3"
+                            data-merchant="{{ item.merchant }}"
+                            x-data="{ merchant: $el.dataset.merchant }">
+
+                            <!-- Merchant Logo -->
+                            <div class="w-12 h-12 shrink-0 rounded-xl
+                                        bg-slate-50 border border-slate-100
+                                        flex items-center justify-center">
+
+                                <template x-if="getMerchantLogo(merchant)">
+                                    <img :src="getMerchantLogo(merchant)"
+                                        :alt="merchant"
+                                        class="w-9 h-9 object-contain">
+                                </template>
+
+                                <!-- Fallback Icon -->
+                                <template x-if="!getMerchantLogo(merchant)">
+                                    <i class="{{ item.category.icon|default:'fa-solid fa-wallet' }} text-indigo-600 text-lg"></i>
+                                </template>
+
+                            </div>
+
+                            <!-- Merchant Information -->
+                            <div>
+
+                                {% if item.merchant %}
+
+                                    <p class="font-semibold text-slate-800">
+                                        {{ item.merchant }}
+                                    </p>
+
+                                    <p class="text-xs text-slate-500 mt-1">
+                                        {{ item.category.name }}
+                                    </p>
+
+                                {% else %}
+
+                                    <p class="font-semibold text-slate-800">
+                                        {{ item.category.name }}
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                        <td class="px-4 py-4 text-slate-500 whitespace-nowrap">
+                            {{ item.time|date:"d M Y" }}
+                        </td>
+
+                        <td class="px-4 py-4">
+
+                            {% if item.type == 'income' %}
+
+                            <span class="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-xs font-medium">
+                                Income
+                            </span>
+
+                            {% else %}
+
+                            <span class="bg-red-50 text-red-700 px-3 py-1 rounded-full text-xs font-medium">
+                                Expense
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td class="px-4 py-4 text-right font-semibold whitespace-nowrap {% if item.type == 'income' %}text-emerald-600{% else %}text-red-600{% endif %}">
+                            {% if item.type == 'income' %}+{% else %}-{% endif %}₹{{ item.amount|floatformat:"2g" }}
+                        </td>
+
+                        <td class="px-4 py-4">
+
+                            <div class="flex justify-end gap-2">
+
+                                <button type="button"
+                                    hx-get="{% url 'update_transaction' item.pk %}"
+                                    hx-target="#transaction-block"
+                                    title="Edit transaction"
+                                    class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+
+                                <button type="button"
+                                    hx-delete="{% url 'delete_transaction' item.pk %}"
+                                    hx-target="#transaction-block"
+                                    hx-confirm="Are you sure you want to delete this transaction?"
+                                    title="Delete transaction"
+                                    class="w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-100">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="py-14 text-center">
+
+                            <div class="text-4xl text-slate-300 mb-4">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+
+                            <h3 class="font-semibold text-slate-700">
+                                No transactions found
+                            </h3>
+
+                            <p class="text-sm text-slate-400 mt-2">
+                                Add a transaction or adjust your filters.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                    {% if transactions.has_next %}
+
+                    <tr hx-get="{% url 'get_transaction' %}?page={{ transactions.next_page_number }}"
+                        hx-include="#filterform"
+                        hx-trigger="revealed"
+                        hx-swap="outerHTML">
+
+                        <td colspan="5" class="py-4 text-center text-sm text-slate-400">
+                            Loading more transactions...
+                        </td>
+
+                    </tr>
+
+                    {% endif %}
+
+                    {% endpartialdef %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

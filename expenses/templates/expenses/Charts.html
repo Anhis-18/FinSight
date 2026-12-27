@@ -1,0 +1,43 @@
+{% extends 'expenses/base.html' %}
+{% load static %}
+
+{% block head_title %}
+Financial Analytics | FinSight
+{% endblock %}
+
+{% block content %}
+
+<div class="space-y-6">
+
+    <!-- Analytics Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+
+        <div>
+            <h1 class="text-3xl font-bold text-slate-900">
+                Financial Analytics
+            </h1>
+
+            <p class="text-slate-500 mt-2">
+                Explore your spending patterns, cash flow
+                and financial performance.
+            </p>
+        </div>
+
+        <a href="{% url 'Transactions' %}"
+           class="bg-indigo-600 hover:bg-indigo-700
+                  text-white px-5 py-3 rounded-xl
+                  font-medium transition">
+
+            <i class="fa-solid fa-wallet mr-2"></i>
+            View Transactions
+
+        </a>
+
+    </div>
+
+    <!-- Dynamic Analytics Content -->
+    {% include 'partials/Charts_container.html' %}
+
+</div>
+
+{% endblock content %}

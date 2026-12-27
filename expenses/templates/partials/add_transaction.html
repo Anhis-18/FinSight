@@ -1,0 +1,61 @@
+<div class="max-w-7xl mx-auto">
+
+    <!-- Back Navigation -->
+    <a href="{% url 'Transactions' %}"
+       class="inline-flex items-center gap-2 text-slate-500
+              hover:text-indigo-600 mb-6 transition">
+
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to Transactions
+
+    </a>
+
+    <!-- Page Heading -->
+    <div class="mb-8">
+
+        <h1 class="text-3xl font-bold text-slate-900">
+            Add Transaction
+        </h1>
+
+        <p class="text-slate-500 mt-1">
+            Record your income and expenses.
+        </p>
+
+    </div>
+
+    <!-- Transaction Form -->
+    <form hx-post="{% url 'Add_Transactions' %}"
+          hx-target="#transaction-block"
+          method="post">
+
+        {% csrf_token %}
+
+        {% include 'partials/transaction_form.html' %}
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap justify-end gap-3 mt-6">
+
+            <a href="{% url 'Transactions' %}"
+               class="bg-white border border-slate-300
+                      hover:bg-slate-50 rounded-xl px-6 py-3
+                      text-slate-600 font-medium transition">
+
+                Cancel
+
+            </a>
+
+            <button type="submit"
+                    class="bg-indigo-600 hover:bg-indigo-700
+                           text-white rounded-xl px-6 py-3
+                           font-medium transition">
+
+                <i class="fa-solid fa-plus mr-2"></i>
+                Save Transaction
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>

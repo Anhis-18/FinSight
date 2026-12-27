@@ -1,0 +1,101 @@
+merchant: '',
+merchantOpen: false,
+merchantSearch: '',
+merchantOptions: [],
+activeIndex: -1,
+lastAutoCategory: '',
+lastMerchantKey: null,
+manualCategory: false,
+
+suggestCategory() {
+
+    const merchant = this.$refs.merchant.value.trim();
+
+    const categoryField = this.$root.querySelector(
+        'select[name=category]'
+    );
+
+    const typeField = this.$root.querySelector(
+        'select[name=type]'
+    );
+
+    if (!categoryField) return;
+
+    const type = typeField ? typeField.value : 'expense';
+
+    const key = type + ':' + merchant.toLowerCase();
+
+    if (this.lastMerchantKey === null) {
+
+        this.lastMerchantKey = key;
+
+        if (categoryField.value) {
+            this.manualCategory = true;
+            return;
+        }
+    }
+
+    if (type !== 'expense') {
+        this.lastAutoCategory = '';
+        this.lastMerchantKey = key;
+        this.manualCategory = false;
+        return;
+    }
+
+    if (this.manualCategory && categoryField.value) {
+        this.lastMerchantKey = key;
+        return;
+    }
+
+    if (categoryField.value &&
+        categoryField.value !== this.lastAutoCategory) {
+
+        this.manualCategory = true;
+        this.lastMerchantKey = key;
+        return;
+    }
+
+    const suggested = getSuggestedCategory(merchant);
+
+    const option = Array.from(categoryField.options)
+        .find(item =>
+            !item.disabled &&
+            item.text.trim() === suggested
+        );
+
+    if (option) {
+
+        categoryField.value = option.value;
+        this.lastAutoCategory = option.value;
+
+    } else if (this.lastAutoCategory) {
+
+        categoryField.value = '';
+        this.lastAutoCategory = '';
+
+    }
+
+    this.lastMerchantKey = key;
+},
+
+        get filteredMerchants() {
+            return this.merchantOptions.filter(name =>
+                name.toLowerCase().includes(
+                    this.merchantSearch.trim().toLowerCase()
+                )
+            );
+        },
+
+        selectMerchant(name) {
+            this.merchant = name;
+            this.$refs.merchant.value = name;
+            this.merchantSearch = '';
+            this.merchantOpen = false;
+            this.activeIndex = -1;
+            this.updatePreview();
+        },
+
+        clearMerchant() {
+            this.selectMerchant('');
+            this.$refs.merchant.focus();
+        },

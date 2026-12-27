@@ -1,0 +1,85 @@
+
+<div class="max-w-2xl mx-auto py-10">
+
+    <div class="dashboard-card text-center">
+
+        <!-- Success Icon -->
+
+        <div class="w-20 h-20 bg-emerald-50 rounded-full
+                    flex items-center justify-center mx-auto mb-6">
+
+            <i class="fa-solid fa-circle-check text-emerald-500 text-4xl"></i>
+
+        </div>
+
+        <!-- Success Heading -->
+
+        <h1 class="text-3xl font-bold text-slate-900 mb-3">
+            Transaction Successful!
+        </h1>
+
+        <!-- Dynamic Message -->
+
+        <p class="text-slate-500 text-base mb-8" role="status">
+            {{ message|capfirst }}
+        </p>
+
+        <!-- Information -->
+
+        <div class="bg-slate-50 rounded-xl p-4 mb-8">
+
+            <p class="text-sm text-slate-600">
+
+                <i class="fa-solid fa-circle-info text-indigo-500 mr-2"></i>
+
+                Your financial records and dashboard are up to date.
+
+            </p>
+
+        </div>
+
+        <!-- Action Buttons -->
+
+        <div class="flex flex-wrap justify-center gap-3">
+
+            <a href="{% url 'Transactions' %}"
+               class="bg-white border border-slate-300
+                      hover:bg-slate-50 text-slate-600
+                      rounded-xl px-5 py-3 font-medium transition">
+
+                <i class="fa-solid fa-list mr-2"></i>
+                View Transactions
+
+            </a>
+
+            <button type="button"
+                    hx-get="{% url 'Add_Transactions' %}"
+                    hx-target="#transaction-block"
+                    class="bg-indigo-600 hover:bg-indigo-700
+                           text-white rounded-xl px-5 py-3
+                           font-medium transition">
+
+                <i class="fa-solid fa-plus mr-2"></i>
+                Add Another
+
+            </button>
+
+        </div>
+
+        <!-- Dashboard Navigation -->
+
+        <div class="mt-6">
+
+            <a href="/"
+               class="text-sm text-indigo-600 hover:text-indigo-800 font-medium">
+
+                <i class="fa-solid fa-arrow-left mr-1"></i>
+                Return to Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

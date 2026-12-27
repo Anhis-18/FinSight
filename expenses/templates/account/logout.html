@@ -1,0 +1,59 @@
+{% extends "expenses/base.html" %}
+{% load i18n %}
+
+{% block content %}
+
+<div class="flex items-center justify-center min-h-[70vh] px-4">
+
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-3xl shadow-lg p-8 sm:p-10 text-center">
+
+        <!-- Logout Icon -->
+        <div class="w-20 h-20 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+
+            <i class="fa-solid fa-right-from-bracket text-3xl"></i>
+
+        </div>
+
+        <!-- Heading -->
+        <h1 class="text-3xl font-bold text-slate-900 mb-3">
+            Sign Out?
+        </h1>
+
+        <p class="text-slate-500 leading-relaxed mb-8">
+            Are you sure you want to sign out of your FinSight account?
+        </p>
+
+        <!-- Logout Form -->
+        <form method="POST" action="{% url 'account_logout' %}">
+
+            {% csrf_token %}
+
+            {% if redirect_field_value %}
+            <input type="hidden"
+                   name="{{ redirect_field_name }}"
+                   value="{{ redirect_field_value }}">
+            {% endif %}
+
+            <button type="submit"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3.5 rounded-xl transition">
+
+                <i class="fa-solid fa-right-from-bracket mr-2"></i>
+                Sign Out
+
+            </button>
+
+        </form>
+
+        <!-- Cancel Button -->
+        <a href="{% url 'home' %}"
+           class="block w-full mt-3 border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold py-3.5 rounded-xl transition">
+
+            Cancel
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock content %}

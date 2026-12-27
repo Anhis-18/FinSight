@@ -1,0 +1,635 @@
+{% load widget_tweaks %}
+<section id="charts_container" class="space-y-5">
+  <form class="dashboard-card" method="get" action="{% url 'Charts' %}"
+        hx-get="{% url 'Charts' %}" hx-target="#charts_container" hx-swap="outerHTML">
+    <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 items-end">
+      {% for field in filter.form %}
+        {% if field.name != "category_type" %}
+          <div>
+            <label class="block text-sm font-medium mb-2" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {% render_field field class="w-full bg-white rounded-lg border border-slate-300 px-3 h-11" %}
+          </div>
+        {% endif %}
+      {% endfor %}
+      <div class="flex items-center gap-4">
+        <button class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 h-11 font-semibold">Apply filters</button>
+        <a class="text-indigo-700 text-sm" href="{% url 'Charts' %}">Reset</a>
+      </div>
+    </div>
+    <fieldset class="mt-4 flex flex-wrap gap-2">
+      <legend class="sr-only">Categories</legend>
+      {% for choice in filter.form.category_type %}
+        <label class="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm cursor-pointer accent-indigo-600">{{ choice.tag }} {{ choice.choice_label }}</label>
+      {% endfor %}
+    </fieldset>
+    {% if filter.form.errors %}<div role="alert" class="text-red-700 mt-3">{{ filter.form.errors }}</div>{% endif %}
+  </form>
+
+  <div class="flex items-center justify-between">
+    <h2 class="font-semibold">Selected transactions</h2>
+    <span class="text-sm text-slate-600">{{ transaction_count }} record{{ transaction_count|pluralize }}</span>
+  </div>
+  <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 text-sm text-slate-600">
+    <div class="dashboard-card">Total income
+      <p class="mt-2 font-bold text-xl text-emerald-700 break-words">₹{{ total_income|floatformat:"2g" }}</p></div>
+    <div class="dashboard-card">Total expenses
+      <p class="mt-2 font-bold text-xl text-red-600 break-words">₹{{ total_expense|floatformat:"2g" }}</p></div>
+    <div class="dashboard-card">Net cash flow
+      <p class="mt-2 font-bold text-xl break-words {% if net_cash_flow < 0 %}text-red-600{% else %}text-indigo-700{% endif %}">₹{{ net_cash_flow|floatformat:"2g" }}</p></div>
+    <div class="dashboard-card">Savings rate
+      <p class="mt-2 font-bold text-xl text-slate-900">{% if total_income > 0 %}{{ savings_rate|floatformat:2 }}%{% else %}N/A{% endif %}</p></div>
+  </div>
+
+  {% if transaction_count %}
+  <div class="grid xl:grid-cols-2 gap-5">
+    <article class="dashboard-card min-w-0">
+      <h2 class="text-lg font-semibold">Income and expenses</h2>
+      <p class="text-sm text-slate-500">Months with matching transactions</p>
+      <div id="an-trends" class="h-72"></div>
+    </article>
+    <article class="dashboard-card min-w-0">
+      <h2 class="text-lg font-semibold">Monthly cash flow</h2>
+      <p class="text-sm text-slate-500">Income minus expenses for each active month</p>
+      <div id="an-flow" class="h-72"></div>
+    </article>
+    <article class="dashboard-card min-w-0">
+      <h2 class="text-lg font-semibold">Expense distribution</h2>
+      {% if expense_rows %}<div id="an-pie" class="h-96 lg:h-[580px]"></div>
+      {% else %}<p class="py-8 text-slate-500">No expenses match these filters.</p>{% endif %}
+    </article>
+    <article class="dashboard-card min-w-0">
+      <h2 class="text-lg font-semibold mb-4">Spending by category</h2>
+      {% for row in expense_rows %}
+        <div class="flex justify-between text-sm mb-1 gap-2">
+          <span>{{ row.category__name }}</span><strong>₹{{ row.total|floatformat:"2g" }}</strong>
+        </div>
+        <div class="bg-indigo-50 rounded-full mb-4 h-2 overflow-hidden">
+          <div class="h-full rounded-full"
+                data-category-bar
+                data-width="{% widthratio row.total total_expense 100 %}"
+                x-data="{}"
+                x-bind:style="{ width: $el.dataset.width + '%' }">
+            </div>
+        </div>
+      {% empty %}<p class="text-slate-500">No categories to compare.</p>{% endfor %}
+      {% if expense_rows and total_expense > 0 %}
+        <p class="text-sm text-indigo-900 bg-indigo-50 p-4 rounded-xl">
+          {{ expense_rows.0.category__name }} accounts for approximately {% widthratio expense_rows.0.total total_expense 100 %}% of selected expenses.
+        </p>
+      {% endif %}
+    </article>
+  </div>
+  <details class="dashboard-card">
+    <summary class="cursor-pointer font-semibold">Income by category</summary>
+    {% for row in income_rows %}<p class="mt-3 flex justify-between text-sm">{{ row.category__name }} <strong>₹{{ row.total|floatformat:"2g" }}</strong></p>
+    {% empty %}<p class="mt-3">No matching income.</p>{% endfor %}
+  </details>
+  {% else %}
+    <div class="dashboard-card text-center">No matching transactions. Try another date range or reset the filters.</div>
+  {% endif %}
+
+  <!-- Financial Insights -->
+<article class="dashboard-card">
+
+    <!-- Section Header -->
+    <div class="flex items-center gap-3 mb-6">
+
+        <div class="w-11 h-11 rounded-xl bg-indigo-50
+                    text-indigo-600 flex items-center
+                    justify-center shrink-0">
+
+            <i class="fa-solid fa-lightbulb text-xl"></i>
+
+        </div>
+
+        <div>
+            <h2 class="text-lg font-semibold text-slate-900">
+                Financial Insights
+            </h2>
+
+            <p class="text-sm text-slate-500">
+                Automatically generated from your recorded expenses.
+            </p>
+        </div>
+
+    </div>
+
+    {% if spending_insight %}
+
+    <!-- Monthly Spending Comparison -->
+    <div class="rounded-2xl border p-5
+        {% if spending_insight.trend == 'increased' %}
+            bg-red-50 border-red-100
+        {% elif spending_insight.trend == 'decreased' %}
+            bg-emerald-50 border-emerald-100
+        {% else %}
+            bg-indigo-50 border-indigo-100
+        {% endif %}">
+
+        <div class="flex flex-wrap items-center
+                    justify-between gap-4 mb-5">
+
+            <div class="flex items-center gap-3">
+
+                <div class="w-11 h-11 rounded-xl bg-white
+                            flex items-center justify-center shadow-sm">
+
+                    {% if spending_insight.trend == 'increased' %}
+
+                        <i class="fa-solid fa-arrow-trend-up
+                                  text-red-500 text-xl"></i>
+
+                    {% elif spending_insight.trend == 'decreased' %}
+
+                        <i class="fa-solid fa-arrow-trend-down
+                                  text-emerald-600 text-xl"></i>
+
+                    {% else %}
+
+                        <i class="fa-solid fa-minus
+                                  text-indigo-600 text-xl"></i>
+
+                    {% endif %}
+
+                </div>
+
+                <h3 class="font-semibold text-slate-900">
+                    Monthly Spending Trend
+                </h3>
+
+            </div>
+
+            <!-- Percentage Badge -->
+            <span class="bg-white rounded-full px-4 py-2
+                         text-sm font-bold shadow-sm
+                {% if spending_insight.trend == 'increased' %}
+                    text-red-600
+                {% elif spending_insight.trend == 'decreased' %}
+                    text-emerald-600
+                {% else %}
+                    text-indigo-600
+                {% endif %}">
+
+                {% if spending_insight.trend == 'increased' %}
+                    ↑
+                {% elif spending_insight.trend == 'decreased' %}
+                    ↓
+                {% endif %}
+
+                {{ spending_insight.percentage|floatformat:"2g" }}%
+
+            </span>
+
+        </div>
+
+        <!-- Automatically Generated Observation -->
+        <p class="text-slate-700 leading-7 mb-5">
+
+            {% if spending_insight.trend == 'unchanged' %}
+
+                Your recorded spending remained unchanged
+                compared with the same period last month.
+
+            {% else %}
+
+                Your recorded spending
+
+                <strong>
+                    {{ spending_insight.trend }}
+                    by ₹{{ spending_insight.difference|floatformat:"2g" }}
+                </strong>
+
+                compared with the first
+                {{ spending_insight.days }}
+                day{{ spending_insight.days|pluralize }}
+                of {{ spending_insight.previous_month }}.
+
+            {% endif %}
+
+        </p>
+
+        <!-- Comparison Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+            <div class="bg-white rounded-xl p-4 shadow-sm">
+
+                <p class="text-xs text-slate-500 mb-2">
+                    {{ spending_insight.previous_month }} Expenses
+                </p>
+
+                <p class="text-xl font-bold text-slate-900 break-words">
+                    ₹{{ spending_insight.previous_total|floatformat:"2g" }}
+                </p>
+
+            </div>
+
+            <div class="bg-white rounded-xl p-4 shadow-sm">
+
+                <p class="text-xs text-slate-500 mb-2">
+                    {{ spending_insight.current_month }} Expenses
+                </p>
+
+                <p class="text-xl font-bold text-slate-900 break-words">
+                    ₹{{ spending_insight.current_total|floatformat:"2g" }}
+                </p>
+
+            </div>
+
+            <div class="bg-white rounded-xl p-4 shadow-sm">
+
+                <p class="text-xs text-slate-500 mb-2">
+                    Spending Difference
+                </p>
+
+                <p class="text-xl font-bold break-words
+                    {% if spending_insight.trend == 'increased' %}
+                        text-red-600
+                    {% elif spending_insight.trend == 'decreased' %}
+                        text-emerald-600
+                    {% else %}
+                        text-indigo-600
+                    {% endif %}">
+
+                    ₹{{ spending_insight.difference|floatformat:"2g" }}
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+<!-- Key Spending Insight -->
+{% if spending_insight.key_insight %}
+
+{% with insight=spending_insight.key_insight %}
+
+<div class="mt-5 bg-gradient-to-br from-indigo-50
+            to-slate-50 border border-indigo-100
+            rounded-2xl p-5">
+
+    <!-- Insight Header -->
+    <div class="flex items-center gap-3 mb-4">
+
+        <div class="w-11 h-11 rounded-xl bg-white
+                    shadow-sm flex items-center
+                    justify-center shrink-0">
+
+            <i class="fa-solid fa-magnifying-glass-chart
+                      text-indigo-600 text-xl"></i>
+
+        </div>
+
+        <div>
+
+            <h3 class="font-semibold text-slate-900">
+                Key Spending Insight
+            </h3>
+
+            <p class="text-xs text-slate-500 mt-1">
+                Category contribution analysis
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Insight Content -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5
+                items-center">
+
+        <div class="lg:col-span-2">
+
+            <p class="text-slate-700 leading-7">
+
+                <strong class="text-indigo-700">
+                    {{ insight.category }}
+                </strong>
+
+                was the largest contributor to your
+                recorded spending
+
+                {% if spending_insight.trend == 'increased' %}
+                    increase,
+                {% else %}
+                    decrease,
+                {% endif %}
+
+                with a difference of
+
+                <strong>
+                    ₹{{ insight.change|floatformat:"2g" }}.
+                </strong>
+
+            </p>
+
+            {% if not insight.has_previous %}
+
+                <p class="text-sm text-slate-500 mt-2">
+
+                    <i class="fa-solid fa-circle-info mr-1"></i>
+
+                    No {{ insight.category|lower }} expenses
+                    were recorded during the corresponding
+                    period in {{ spending_insight.previous_month }}.
+
+                </p>
+
+            {% elif not insight.has_current %}
+
+                <p class="text-sm text-slate-500 mt-2">
+
+                    No {{ insight.category|lower }} expenses
+                    were recorded during the comparison
+                    period in {{ spending_insight.current_month }}.
+
+                </p>
+
+            {% else %}
+
+                <p class="text-sm text-slate-500 mt-2">
+
+                    {{ spending_insight.previous_month }}:
+                    ₹{{ insight.previous|floatformat:"2g" }}
+
+                    <i class="fa-solid fa-arrow-right mx-2"></i>
+
+                    {{ spending_insight.current_month }}:
+                    ₹{{ insight.current|floatformat:"2g" }}
+
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Contribution Percentage -->
+        <div class="bg-white rounded-2xl p-5
+                    shadow-sm text-center">
+
+            <p class="text-3xl font-bold text-indigo-600">
+
+                {{ insight.contribution|floatformat:2 }}%
+
+            </p>
+
+            <p class="text-xs text-slate-500 mt-2">
+
+                Contribution to net spending change
+
+            </p>
+
+            {% if insight.contribution > 100 %}
+
+                <p class="text-xs text-slate-500 mt-2">
+                    Other categories partially offset this change.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endwith %}
+
+{% endif %}
+
+    <!-- Calculation Information -->
+    <div class="flex items-start gap-2 mt-4">
+
+        <i class="fa-solid fa-circle-info text-slate-400 mt-1"></i>
+
+        <p class="text-xs text-slate-500 leading-5">
+            Comparing the first {{ spending_insight.days }}
+            completed day{{ spending_insight.days|pluralize }}
+            of both months. This insight is independent
+            of the filters above.
+        </p>
+
+    </div>
+
+    {% else %}
+
+    <!-- Insufficient Data -->
+    <div class="rounded-2xl bg-slate-50 p-6 text-center">
+
+        <i class="fa-solid fa-chart-line text-3xl
+                  text-slate-400 mb-3"></i>
+
+        <h3 class="font-semibold text-slate-700">
+            Insufficient Data
+        </h3>
+
+        <p class="text-sm text-slate-500 mt-2">
+            A monthly comparison requires recorded expenses
+            for comparable periods in both months.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</article>
+  <article class="dashboard-card">
+    <h2 class="text-lg font-semibold">Merchant spending</h2>
+    <p class="text-sm text-slate-600 mt-1 mb-4">This calendar month compared with last month. Includes all named merchants, regardless of the filters above.</p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-right whitespace-nowrap">
+        <thead class="text-slate-500"><tr><th class="text-left py-3">Merchant</th><th class="pl-4">Last month</th><th class="pl-4">This month</th><th class="pl-4">Change</th></tr></thead>
+        <tbody>
+        {% for row in merchant_analysis %}
+          <tr class="border-t border-slate-100">
+            <td class="text-left py-3">
+              <div class="flex items-center gap-3 font-semibold" data-name="{{ row.merchant }}" x-data="{ logo: getMerchantLogo($el.dataset.name) }">
+                <template x-if="logo"><img :src="logo" alt="" class="w-10 h-9 object-contain" @error="logo = null"></template>
+                <template x-if="!logo"><i class="fa-solid fa-store text-indigo-600 w-10 text-center"></i></template>
+                {% if row.merchant == 'irctc' %}
+                    IRCTC
+                {% elif row.merchant == 'bigbasket' %}
+                    BigBasket
+                {% elif row.merchant == 'bookmyshow' %}
+                    BookMyShow
+                {% elif row.merchant == 'googlepay' or row.merchant == 'google pay' %}
+                    Google Pay
+                {% elif row.merchant == 'phonepe' %}
+                    PhonePe
+                {% elif row.merchant == 'youtube' %}
+                    YouTube
+                {% elif row.merchant == 'mcdonalds' %}
+                    McDonald's
+                {% else %}
+                    {{ row.merchant|capfirst }}
+                {% endif %}
+              </div>
+            </td>
+            <td class="pl-4">₹{{ row.previous_total|floatformat:"2g" }}</td>
+            <td class="pl-4 font-semibold">₹{{ row.current_total|floatformat:"2g" }}</td>
+            <td class="pl-4">
+              {% if row.change == None %}No prior spend
+              {% elif row.change > 0 %}<span class="text-red-600">↑ {{ row.absolute_change|floatformat:2 }}%</span>
+              {% elif row.change < 0 %}<span class="text-emerald-700">↓ {{ row.absolute_change|floatformat:2 }}%</span>
+              {% else %}0%{% endif %}
+            </td>
+          </tr>
+        {% empty %}<tr><td colspan="4" class="text-left text-slate-500 py-5">No named merchant expenses in either month.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+  {% if transaction_count %}
+  {{ monthly_analysis|json_script:"an-months" }}
+  {{ expense_rows|json_script:"an-categories" }}
+  <script>
+  (() => {
+    const read = id => JSON.parse(document.getElementById(id).textContent);
+    const rows = read('an-months'), categories = read('an-categories');
+    const months = rows.map(r => r.month);
+    const config = {responsive:true,displayModeBar:false};
+    function draw(id, traces, options) {
+      const element = document.getElementById(id);
+      if (!element) return;
+      if (!window.Plotly) {element.textContent = 'Chart unavailable. Check your connection and refresh.'; return;}
+      Plotly.newPlot(element, traces, {
+        font:{family:'Inter, sans-serif',color:'#475569',size:11},
+        margin:{t:24,b:65,l:72,r:16},legend:{orientation:'h',y:-0.28},
+        xaxis:{type:'category',automargin:true},yaxis:{tickprefix:'₹',rangemode:'tozero',automargin:true,gridcolor:'#e2e8f0'},
+        ...options
+      },config);
+    }
+    function series(key, name, color) {
+    return {
+        name,
+        x: months,
+        y: rows.map(r =>
+            r[key] === null ? null : Number(r[key])
+        ),
+        type: 'bar',
+        marker: { color },
+
+        customdata: rows.map(r =>
+            r[key] === null ? null :
+            Number(r[key]).toLocaleString('en-IN', {
+                style: 'currency',
+                currency: 'INR'
+            })
+        ),
+
+        hovertemplate:
+            '<b>%{x}</b><br>' +
+            name + ': <b>%{customdata}</b>' +
+            '<extra></extra>'
+    };
+}
+    draw('an-trends',[series('income','Income','#4f46e5'),series('expense','Expenses','#a5b4fc')],{barmode:'group'});
+    draw('an-flow',[{...series('cash_flow','Cash flow','#4f46e5'),type:'scatter',mode:'lines+markers',connectgaps:false,
+      marker:{size:9,color:rows.map(r=>Number(r.cash_flow)<0?'#dc2626':'#059669')},line:{color:'#6366f1',width:3}}],{showlegend:false});
+    const categoryColors = [
+    '#4f46e5',
+    '#14b8a6',
+    '#f59e0b',
+    '#818cf8',
+    '#e11d48',
+    '#06b6d4',
+    '#8b5cf6',
+    '#84cc16'
+];
+
+document.querySelectorAll('[data-category-bar]')
+    .forEach((bar, index) => {
+        bar.style.backgroundColor =
+            categoryColors[index % categoryColors.length];
+    });
+    const totalExpenses = categories.reduce(
+    (sum, item) => sum + Number(item.total), 0
+);
+
+draw('an-pie', [{
+    type: 'pie',
+    hole: 0.68,
+
+    labels: categories.map(
+        item => item.category__name
+    ),
+
+    values: categories.map(
+        item => Number(item.total)
+    ),
+
+    textinfo: 'percent',
+    textposition: 'inside',
+    showlegend: true,
+
+    marker: {
+        colors: categoryColors,
+        line: {
+            color: '#ffffff',
+            width: 2
+        }
+    },
+
+    customdata: categories.map(item =>
+    Number(item.total).toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    })
+),
+
+hovertemplate:
+    '<b>%{label}</b><br>' +
+    'Amount: ₹%{customdata}<br>' +
+    'Share: %{percent:.1%}<extra></extra>'
+
+}], {
+
+    margin: {
+        t: 15,
+        b: 65,
+        l: 15,
+        r: 15
+    },
+
+    showlegend: true,
+
+        uniformtext: {
+            minsize: 11,
+            mode: 'hide'
+        },
+
+        legend: {
+        orientation: 'h',
+        x: 0.5,
+        xanchor: 'center',
+        y: -0.1,
+        font: {
+            size: 12,
+            color: '#475569'
+        }
+    },
+
+    annotations: [{
+        text: '<b>₹' +
+            totalExpenses.toLocaleString('en-IN', {
+                maximumFractionDigits: 2
+            }) +
+            '</b><br>Total Expenses',
+
+        x: 0.5,
+        y: 0.5,
+        xref: 'paper',
+        yref: 'paper',
+        showarrow: false,
+
+        font: {
+            size: 22,
+            color: '#0f172a'
+        }
+    }]
+
+});
+  })();
+  </script>
+  {% endif %}
+</section>

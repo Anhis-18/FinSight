@@ -106,16 +106,16 @@
                         {{ user.username }}
                     </p>
                     <p class="text-xs text-slate-400">
-                        Personal Account
+                        {% if request.is_demo %}Read-only demo{% else %}Personal Account{% endif %}
                     </p>
                 </div>
             </div>
 
-            <a href="{% url 'account_logout' %}"
+            {% if not request.is_demo %}<a href="{% url 'account_logout' %}"
                class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:bg-slate-800 rounded-xl">
                 <i class="fa-solid fa-right-from-bracket"></i>
                 Logout
-            </a>
+            </a>{% endif %}
 
         </div>
 
@@ -171,7 +171,14 @@
 
         <!-- Page Content -->
         <main class="{% if request.resolver_match.url_name == 'account_login' or request.resolver_match.url_name == 'account_signup' %}w-full{% else %}w-full min-w-0 px-4 py-6 md:px-8 lg:px-10 max-w-screen-2xl mx-auto{% endif %}">
-            {% block content %}
+            {% if request.is_demo %}
+        <form method="post" action="{% url 'demo_exit' %}" class="flex items-center justify-between gap-3 p-4 mb-5 rounded-xl bg-indigo-50 text-indigo-900 text-sm">
+            {% csrf_token %}
+            <span><strong>Read-only demo</strong> &middot; Fictional transactions and bills</span>
+            <button class="shrink-0 font-semibold text-indigo-700 underline" type="submit">Exit demo</button>
+        </form>
+        {% endif %}
+        {% block content %}
             {% endblock content %}
         </main>
 

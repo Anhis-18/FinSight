@@ -110,7 +110,7 @@
     <a href="{% url 'Transactions' %}"
        class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-xl font-medium transition">
         <i class="fa-solid fa-wallet mr-2"></i>
-        Manage Transactions
+        {% if request.is_demo %}View Transactions{% else %}Manage Transactions{% endif %}
     </a>
 </div>
 
@@ -241,6 +241,7 @@
             </p>
         </div>
 
+{% if not request.is_demo %}
         <a href="{% url 'add_payment' %}"
            title="Schedule payment"
            aria-label="Schedule payment"
@@ -249,6 +250,7 @@
             <i class="fa-solid fa-plus"></i>
 
         </a>
+{% endif %}
 
     </div>
 
@@ -429,6 +431,7 @@
 
             </div>
 
+{% if not request.is_demo %}
             <!-- Action Buttons -->
             <div class="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
 
@@ -577,6 +580,7 @@
                 </div>
 
             </div>
+{% endif %}
 
         </div>
 
@@ -594,6 +598,7 @@
             <p class="font-semibold text-slate-800">
                 No pending payments
             </p>
+{% if not request.is_demo %}
 
             <p class="text-sm text-slate-500 mt-2">
                 Schedule your bills and subscriptions.
@@ -605,6 +610,7 @@
                 + Schedule Payment
 
             </a>
+{% endif %}
 
         </div>
 
@@ -1021,7 +1027,15 @@ hovertemplate:
                 </a>
 
             </div>
-
+            {% if request.demo_available and not user.is_authenticated %}
+                <form method="post" action="{% url 'demo_start' %}" class="mt-4">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full px-6 py-3 rounded-xl border border-indigo-300 bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100">
+                        Try Live Demo <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                    <p class="mt-2 text-center text-sm text-slate-500">Explore sample data without signing up.</p>
+                </form>
+                {% endif %}
         </div>
 
         <!-- Right Illustration -->

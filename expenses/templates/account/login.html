@@ -127,6 +127,15 @@
 
                 </form>
 
+                {% if request.demo_available and not user.is_authenticated %}
+                <form method="post" action="{% url 'demo_start' %}" class="mt-4">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full px-6 py-3 rounded-xl border border-indigo-300 bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100">
+                        Try Live Demo <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                    <p class="mt-2 text-center text-sm text-slate-500">Explore sample data without signing up.</p>
+                </form>
+                {% endif %}
                 <!-- Registration Link -->
                 <div class="border-t border-slate-200 mt-8 pt-6 text-center">
 

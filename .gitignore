@@ -114,3 +114,5 @@ dmypy.json
 # Local development utility
 /download_logos.py
 /expenses/management/commands/generate_transactions.py
+
+/.demo-user-id

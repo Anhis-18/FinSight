@@ -71,6 +71,7 @@
                     Filter
                 </button>
 
+{% if not request.is_demo %}
                 <button type="button"
                     hx-get="{% url 'import' %}"
                     hx-target="#transaction-block"
@@ -95,6 +96,7 @@
                     <i class="fa-solid fa-plus mr-1"></i>
                     Add Transaction
                 </button>
+{% endif %}
 
             </div>
         </div>
@@ -175,7 +177,9 @@
                         <th class="px-4 py-4 font-medium">Date</th>
                         <th class="px-4 py-4 font-medium">Type</th>
                         <th class="px-4 py-4 font-medium text-right">Amount</th>
+{% if not request.is_demo %}
                         <th class="px-4 py-4 font-medium text-right">Actions</th>
+{% endif %}
                     </tr>
                 </thead>
 
@@ -264,6 +268,7 @@
                             {% if item.type == 'income' %}+{% else %}-{% endif %}₹{{ item.amount|floatformat:"2g" }}
                         </td>
 
+{% if not request.is_demo %}
                         <td class="px-4 py-4">
 
                             <div class="flex justify-end gap-2">
@@ -288,6 +293,7 @@
                             </div>
 
                         </td>
+{% endif %}
 
                     </tr>
 

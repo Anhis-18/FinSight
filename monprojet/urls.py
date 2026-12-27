@@ -6,9 +6,11 @@ from django.views.generic import RedirectView
 from django.templatetags.static import static
 from django.contrib import admin
 from django.urls import path, include
-from expenses import views
+from expenses import demo, views
 
 urlpatterns = [
+    path('demo/start/', demo.start, name='demo_start'),
+    path('demo/exit/', demo.leave, name='demo_exit'),
     path('favicon.ico',RedirectView.as_view(url=static('images/favicon.svg'),permanent=False),),
     path('admin/', admin.site.urls),
     path('accounts/', include('allauth.urls')),

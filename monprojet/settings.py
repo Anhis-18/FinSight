@@ -87,12 +87,17 @@ LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'home'
 SIGNUP_REDIRECT_URL = 'home'
 
+# The optional demo is pinned to a specific account on this installation.
+_demo_file = BASE_DIR / '.demo-user-id'
+DEMO_USER_ID = _demo_file.read_text().strip() if _demo_file.is_file() else ''
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'expenses.demo.DemoAccess',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'allauth.account.middleware.AccountMiddleware',

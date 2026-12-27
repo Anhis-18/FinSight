@@ -12,6 +12,12 @@ through data visualization and automated financial insights.
 Built using Python, Django and interactive analytics.
 
 ---
+## Live Demo
+
+[Open FinSight](https://anhisgope18.pythonanywhere.com/) and select **Try Live Demo**.
+Explore 110 fictional transactions, filter spending by category and review recurring bills.
+No sign-up is required. The demo is read-only. Select **Exit demo** to return to sign-in.
+
 ## Application Preview
 
 ### Financial Dashboard
@@ -255,7 +261,7 @@ account.
 
 ## Automated Testing
 
-The project includes 31 automated test cases covering
+The project includes 35 automated test cases covering
 transaction management, payment processing, category
 validation, financial analytics and CSV imports.
 
@@ -266,7 +272,8 @@ validation, financial analytics and CSV imports.
 | Category Validation | 5 |
 | Financial Analytics | 1 |
 | CSV Import Validation | 6 |
-| Total | 31 |
+| Read-only demo access | 4 |
+| Total | 35 |
 
 Install testing dependencies:
 
